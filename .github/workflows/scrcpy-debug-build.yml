@@ -1,0 +1,95 @@
+# Debug-build workflow untuk fork ScrcpyForAndroid + patch screen on/off toggle.
+# Disalin dari upstream .github/workflows/android.yml (job ci-build) dengan dua
+# perubahan: tanpa langkah signing (fork tidak punya secrets upstream) dan
+# assembleDebug, bukan assembleRelease. Dijalankan lewat push ke branch
+# screen-toggle atau manual via workflow_dispatch; APK debug di-upload sebagai
+# artifact (retention 30 hari, pola yang sama seperti Mihon).
+# Catatan: APK debug di-sign dengan debug key, jadi Scrcpy resmi harus
+# di-uninstall dulu sebelum memasang hasil build ini (package sama).
+name: Scrcpy debug build (screen toggle)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - screen-toggle
+
+permissions:
+  contents: read
+
+jobs:
+  debug-build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: gradle
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            !~/.gradle/caches/build-cache-*
+          key: gradle-deps-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-deps-
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches/build-cache-*
+          key: gradle-builds-${{ github.sha }}
+          restore-keys: gradle-builds-
+
+      - name: Read NDK version
+        id: ndk
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^libcxx[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' gradle/libs.versions.toml)"
+          if [[ -z "$version" ]]; then
+            echo "libcxx version not found in gradle/libs.versions.toml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Android NDK
+        uses: actions/cache@v6
+        with:
+          path: ${{ env.ANDROID_SDK_ROOT }}/ndk/${{ steps.ndk.outputs.version }}
+          key: ndk-${{ runner.os }}-${{ steps.ndk.outputs.version }}
+
+      - name: Install Android NDK ${{ steps.ndk.outputs.version }}
+        run: |
+          set -euo pipefail
+          sdkmanager="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -maxdepth 3 -type f -name sdkmanager | sort | tail -n1)"
+          if [[ -z "$sdkmanager" ]]; then
+            echo "sdkmanager not found under $ANDROID_SDK_ROOT/cmdline-tools" >&2
+            exit 1
+          fi
+          "$sdkmanager" --install "ndk;${{ steps.ndk.outputs.version }}"
+          ls -d "$ANDROID_SDK_ROOT/ndk/${{ steps.ndk.outputs.version }}"
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew clean assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: scrcpy-screen-toggle-debug-${{ github.run_number }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
