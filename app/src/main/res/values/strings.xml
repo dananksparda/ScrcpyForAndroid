@@ -200,6 +200,8 @@
     <string name="section_screen_mirroring">Screen mirroring</string>
     <string name="pref_title_low_latency_audio">Low latency audio (experimental)</string>
     <string name="pref_summary_low_latency_audio">When enabled, will attempt to use low-latency audio path.\nRecommended to use with RAW PCM codec.\nAfter modification, it is recommended to swipe away and restart the app</string>
+    <string name="pref_title_remote_screen">Remote screen</string>
+    <string name="pref_summary_remote_screen">Turn the mirrored device screen on or off. Mirroring continues while the screen is off. Only available during mirroring.</string>
     <string name="pref_title_downsize_on_decode_error">Downscale on decoder error</string>
     <string name="pref_summary_downsize_on_decode_error">When the local decoder cannot handle the video resolution, automatically restart the session with a lower max_size. Disable to show an error instead</string>
     <string name="pref_title_debug_info">Enable debug info</string>
