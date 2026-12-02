@@ -140,6 +140,10 @@
     <string name="fullscreen_legacy_paste_failed">legacy 粘贴失败</string>
     <string name="fullscreen_clipboard_sync_failed">剪贴板同步粘贴失败，可尝试开启 --legacy-paste</string>
     <string name="fullscreen_start_app_failed">启动应用失败：%1$s</string>
+    <string name="fullscreen_remote_screen_off">被控端屏幕已关闭，投屏继续</string>
+    <string name="fullscreen_remote_screen_on">被控端屏幕已开启</string>
+    <string name="fullscreen_remote_screen_failed">切换被控端屏幕失败</string>
+    <string name="fullscreen_remote_screen_not_running">当前没有正在投屏的会话</string>
     <string name="fullscreen_debug_resolution">分辨率：%1$sx%2$s</string>
     <string name="fullscreen_debug_fps">帧率：%1$s</string>
     <string name="fullscreen_debug_touches">触点：%1$d</string>
@@ -329,6 +333,7 @@
     <string name="vb_volume_down">音量-</string>
     <string name="vb_volume_mute">静音</string>
     <string name="vb_lock_screen">锁屏</string>
+    <string name="vb_screen_power_toggle">被控端屏幕开/关</string>
     <string name="vb_screenshot">截图</string>
     <string name="vb_fill_password">填充锁屏密码</string>
     <string name="vb_all_apps">所有应用</string>
