@@ -235,6 +235,7 @@ class AppSettings(context: Context): Settings(context, "AppSettings") {
                     ",menu:0,notification:0" +
                     ",volume_up:0,volume_down:0,volume_mute:0" +
                     ",power:0,screenshot:0" +
+                    ",screen_power_toggle:0" +
 
                     "",
         )
