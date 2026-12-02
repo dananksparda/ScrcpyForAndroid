@@ -101,6 +101,17 @@ class Scrcpy(
     private val _currentSessionState = MutableStateFlow<Session.SessionInfo?>(null)
     val currentSessionState: StateFlow<Session.SessionInfo?> = _currentSessionState.asStateFlow()
 
+    /**
+     * Whether the remote (mirrored) device's display is currently off.
+     *
+     * This is the state driven by `--turn-screen-off` at start and by the
+     * fullscreen "remote screen on/off" virtual button mid-session. The video
+     * stream keeps flowing while the display is off, so the mirrored screen
+     * is still shown on this device.
+     */
+    private val _remoteScreenOff = MutableStateFlow(false)
+    val remoteScreenOff: StateFlow<Boolean> = _remoteScreenOff.asStateFlow()
+
     @Volatile
     private var isRunning: Boolean = false
 
@@ -221,7 +232,7 @@ class Scrcpy(
                 if (!options.control) {
                     Log.w(TAG, "start(): turnScreenOff ignored because control is disabled")
                 } else {
-                    runCatching { session.setDisplayPower(on = false) }
+                    runCatching { setDisplayPower(on = false) }
                         .onFailure { e -> Log.w(TAG, "start(): set display power failed", e) }
                 }
             }
@@ -383,6 +394,14 @@ class Scrcpy(
             Log.i(TAG, "stop(): Stopping scrcpy session (reason=$reason)")
 
             return@withLock try {
+                // If the remote display was turned off (at start or via the
+                // fullscreen toggle), turn it back on before tearing the
+                // session down, so the device is not left with a dark screen.
+                if (_remoteScreenOff.value) {
+                    runCatching { session.setDisplayPower(on = true) }
+                        .onFailure { e -> Log.w(TAG, "stop(): restore display power failed", e) }
+                    _remoteScreenOff.value = false
+                }
                 session.clearVideoConsumer()
                 session.clearAudioConsumer()
                 mp4Recorder?.release()
@@ -397,6 +416,7 @@ class Scrcpy(
                 audioPlayer = null
                 isRunning = false
                 flexDisplay = false
+                _remoteScreenOff.value = false
                 _currentSessionState.value = null
                 stopClipboardSync()
                 if (reason == StopReason.REMOTE_DISCONNECTED) {
@@ -417,6 +437,27 @@ class Scrcpy(
     }
 
     fun isStarted(): Boolean = isRunning && session.isStarted()
+
+    /**
+     * Turn the remote device's display on or off while keeping the video
+     * stream running (scrcpy `SET_DISPLAY_POWER` control message).
+     *
+     * This is different from injecting the power key: the power key locks /
+     * wakes the device, while this only changes display power, so mirroring
+     * continues with the remote screen dark.
+     */
+    suspend fun setDisplayPower(on: Boolean) = withContext(Dispatchers.IO) {
+        session.setDisplayPower(on)
+        _remoteScreenOff.value = !on
+    }
+
+    /**
+     * Flip the remote display power and return whether the display is now off.
+     */
+    suspend fun toggleDisplayPower(): Boolean {
+        setDisplayPower(on = _remoteScreenOff.value)
+        return _remoteScreenOff.value
+    }
 
     suspend fun startApp(name: String) = withContext(Dispatchers.IO) {
         session.startApp(name)
@@ -499,6 +540,9 @@ class Scrcpy(
     suspend fun pressBackOrTurnScreenOn(action: Int = KeyEvent.ACTION_DOWN) =
         withContext(Dispatchers.IO) {
             session.pressBackOrTurnScreenOn(action)
+            // The server turns the display back on (instead of pressing Back)
+            // when it is off, so the toggle state must follow it.
+            if (_remoteScreenOff.value) _remoteScreenOff.value = false
         }
 
     suspend fun uhidCreate(
