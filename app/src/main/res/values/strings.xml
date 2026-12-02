@@ -140,6 +140,10 @@
     <string name="fullscreen_legacy_paste_failed">Legacy paste failed</string>
     <string name="fullscreen_clipboard_sync_failed">Clipboard sync paste failed, try enabling --legacy-paste</string>
     <string name="fullscreen_start_app_failed">Start app failed: %1$s</string>
+    <string name="fullscreen_remote_screen_off">Remote screen turned off, mirroring continues</string>
+    <string name="fullscreen_remote_screen_on">Remote screen turned on</string>
+    <string name="fullscreen_remote_screen_failed">Failed to change remote screen power</string>
+    <string name="fullscreen_remote_screen_not_running">No mirroring session is running</string>
     <string name="fullscreen_debug_resolution">Resolution: %1$sx%2$s</string>
     <string name="fullscreen_debug_fps">FPS: %1$s</string>
     <string name="fullscreen_debug_touches">Touches: %1$d</string>
@@ -330,6 +334,7 @@
     <string name="vb_volume_down">Volume down</string>
     <string name="vb_volume_mute">Mute</string>
     <string name="vb_lock_screen">Lock screen</string>
+    <string name="vb_screen_power_toggle">Remote screen on/off</string>
     <string name="vb_screenshot">Screenshot</string>
     <string name="vb_fill_password">Fill lockscreen password</string>
     <string name="vb_all_apps">All apps</string>
