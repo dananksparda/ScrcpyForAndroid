@@ -199,6 +199,8 @@
     <string name="section_screen_mirroring">投屏</string>
     <string name="pref_title_low_latency_audio">低延迟音频（实验性）</string>
     <string name="pref_summary_low_latency_audio">启用后将尝试使用低延迟音频路径\n推荐配合 RAW PCM 编解码\n修改后建议划卡重启应用</string>
+    <string name="pref_title_remote_screen">被控端屏幕</string>
+    <string name="pref_summary_remote_screen">开关被控端屏幕，屏幕关闭时投屏继续。仅投屏时可用。</string>
     <string name="pref_title_downsize_on_decode_error">解码出错时自动降级</string>
     <string name="pref_summary_downsize_on_decode_error">当本机解码器不支持当前视频分辨率时，自动以较低的 max_size 重启会话，关闭后仅提示错误</string>
     <string name="pref_title_debug_info">启用调试信息</string>
