@@ -346,6 +346,26 @@ fun FullscreenControlScreen(
                 imeRequestToken++
             }
 
+            override fun handleToggleRemoteScreenPower() {
+                taskScope.launch {
+                    if (!scrcpy.isStarted()) {
+                        AppRuntime.snackbar(R.string.fullscreen_remote_screen_not_running)
+                        return@launch
+                    }
+                    runCatching { scrcpy.toggleDisplayPower() }
+                        .onSuccess { off ->
+                            AppRuntime.snackbar(
+                                if (off) R.string.fullscreen_remote_screen_off
+                                else R.string.fullscreen_remote_screen_on,
+                            )
+                        }
+                        .onFailure { error ->
+                            Log.w("FullscreenControl", "toggleRemoteScreenPower failed", error)
+                            AppRuntime.snackbar(R.string.fullscreen_remote_screen_failed)
+                        }
+                }
+            }
+
             override fun handlePasteLocalClipboard() {
                 taskScope.launch {
                     val session = currentSession ?: return@launch
