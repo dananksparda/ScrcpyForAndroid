@@ -47,6 +47,7 @@ import io.github.miuzarte.scrcpyforandroid.storage.Storage.adbClientData
 import io.github.miuzarte.scrcpyforandroid.storage.Storage.appSettings
 import io.github.miuzarte.scrcpyforandroid.ui.*
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -149,6 +150,11 @@ fun SettingsPage(
     val serverPicker = LocalServerPicker.current
     val terminalFontPicker = LocalTerminalFontPicker.current
     val isScrcpyStreaming = AppRuntime.scrcpy?.isStarted() == true
+    // Remote screen power state, for the Settings switch below. Falls back
+    // to a static "screen on" state when there is no session yet.
+    val remoteScreenOff by remember(AppRuntime.scrcpy) {
+        AppRuntime.scrcpy?.remoteScreenOff ?: MutableStateFlow(false)
+    }.collectAsState()
 
     val acBundle by adbClientData.bundleState.collectAsState()
 
@@ -379,6 +385,29 @@ fun SettingsPage(
                             asBundle = asBundle.copy(
                                 lowLatency = it,
                             )
+                    },
+                )
+                SwitchPreference(
+                    title = stringResource(R.string.pref_title_remote_screen),
+                    summary = stringResource(R.string.pref_summary_remote_screen),
+                    enabled = isScrcpyStreaming,
+                    checked = !remoteScreenOff,
+                    onCheckedChange = { on ->
+                        val scrcpy = AppRuntime.scrcpy
+                        if (scrcpy != null && isScrcpyStreaming) {
+                            taskScope.launch {
+                                runCatching { scrcpy.setDisplayPower(on) }
+                                    .onSuccess {
+                                        AppRuntime.snackbar(
+                                            if (on) R.string.fullscreen_remote_screen_on
+                                            else R.string.fullscreen_remote_screen_off,
+                                        )
+                                    }
+                                    .onFailure {
+                                        AppRuntime.snackbar(R.string.fullscreen_remote_screen_failed)
+                                    }
+                            }
+                        }
                     },
                 )
                 SwitchPreference(
