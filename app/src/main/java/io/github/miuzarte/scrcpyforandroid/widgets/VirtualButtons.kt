@@ -141,6 +141,15 @@ enum class VirtualButtonAction(
         keycode = UiAndroidKeycodes.POWER,
         behavior = VirtualButtonBehavior.INJECT_KEYCODE,
     ),
+    SCREEN_POWER_TOGGLE(
+        id = "screen_power_toggle",
+        titleResId = R.string.vb_screen_power_toggle,
+        icon = Icons.Rounded.VisibilityOff,
+        keycode = null,
+        behavior = VirtualButtonBehavior.HOST_ACTION,
+        // Only meaningful while a session is running, so only in fullscreen.
+        fullscreenOnly = true,
+    ),
     SCREENSHOT(
         id = "screenshot",
         titleResId = R.string.vb_screenshot,
@@ -221,6 +230,9 @@ interface VirtualButtonHost {
 
     // 把本机剪贴板内容粘贴到设备
     fun handlePasteLocalClipboard() = Unit
+
+    // Matikan / nyalakan layar perangkat yang di-mirror, videonya tetap jalan
+    fun handleToggleRemoteScreenPower() = Unit
 }
 
 object VirtualButtonActions {
@@ -334,6 +346,7 @@ object VirtualButtonActions {
                 VirtualButtonAction.ALL_APPS -> host.handleShowAllApps()
                 VirtualButtonAction.TOGGLE_IME -> host.handleToggleIme()
                 VirtualButtonAction.PASTE_LOCAL_CLIPBOARD -> host.handlePasteLocalClipboard()
+                VirtualButtonAction.SCREEN_POWER_TOGGLE -> host.handleToggleRemoteScreenPower()
                 // 该动作标了 HOST_ACTION 却没有分发目标: 属于接错线, 直接暴露而不是静默吞掉
                 else -> error("unhandled host action: ${action.id}")
             }
